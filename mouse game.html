@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فأر بيت خليل</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at top, rgba(255, 214, 122, .18), transparent 34%),
+        linear-gradient(135deg, #171429, #0f172a 55%, #241327);
+      font-family: Tahoma, Arial, sans-serif;
+      padding: 16px;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: min(98vw, 1120px);
+      background: rgba(255,255,255,.09);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: 0 30px 90px rgba(0,0,0,.5);
+      backdrop-filter: blur(14px);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title h1 {
+      font-size: clamp(26px, 5vw, 46px);
+      color: #ffe27a;
+      text-shadow: 0 4px 0 rgba(0,0,0,.25);
+      margin-bottom: 4px;
+    }
+
+    .title p {
+      color: #f6e7c3;
+      font-weight: bold;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(88px, 1fr));
+      gap: 8px;
+      min-width: min(100%, 610px);
+    }
+
+    .stat {
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 16px;
+      padding: 9px 8px;
+      text-align: center;
+      font-weight: bold;
+      color: #f9f2df;
+      line-height: 1.4;
+      font-size: 13px;
+    }
+
+    .stat span {
+      display: block;
+      color: #ffe27a;
+      font-size: 17px;
+      direction: ltr;
+      white-space: nowrap;
+    }
+
+    .game-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 420px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 5px solid rgba(255,255,255,.16);
+      background: #efd8ad;
+      box-shadow: inset 0 0 0 2px rgba(0,0,0,.2);
+      touch-action: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: auto;
+      cursor: crosshair;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, .88);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .card {
+      width: min(96%, 780px);
+      max-height: 94%;
+      overflow: auto;
+      background: #fff3d8;
+      color: #2a2017;
+      border: 5px solid #5d3f2a;
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 12px 12px 0 rgba(0,0,0,.26);
+    }
+
+    .card h2 {
+      font-size: clamp(26px, 5vw, 44px);
+      color: #8f2e22;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      line-height: 1.8;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 3px solid #5d3f2a;
+      border-radius: 14px;
+      font-size: 18px;
+      text-align: center;
+      font-weight: bold;
+      background: #fffaf0;
+      margin-bottom: 12px;
+      font-family: Tahoma, Arial, sans-serif;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 14px;
+      background: #b93428;
+      color: #fff;
+      font-weight: bold;
+      font-size: 17px;
+      cursor: pointer;
+      font-family: Tahoma, Arial, sans-serif;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,.22);
+    }
+
+    button:hover { background: #99291f; }
+
+    .characters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .char-card {
+      border: 3px solid #6b4a32;
+      background: #fffaf0;
+      border-radius: 18px;
+      padding: 12px 8px;
+      cursor: pointer;
+      transition: .15s ease;
+      min-height: 170px;
+    }
+
+    .char-card:hover { transform: translateY(-3px); }
+    .char-card.selected {
+      border-color: #11845a;
+      background: #dcfff1;
+      box-shadow: 0 0 0 4px rgba(17,132,90,.16);
+    }
+
+    .char-icon {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .char-card h3 {
+      color: #8f2e22;
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+
+    .char-card small {
+      display: block;
+      font-weight: bold;
+      line-height: 1.6;
+      color: #3f3025;
+      font-size: 12px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .control {
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 16px;
+      padding: 12px 6px;
+      text-align: center;
+      color: #fff;
+      font-weight: bold;
+      user-select: none;
+      cursor: pointer;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,.25);
+    }
+
+    .control:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+
+    .hint {
+      text-align: center;
+      margin-top: 10px;
+      color: #f6e7c3;
+      line-height: 1.7;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 850px) {
+      .hud { grid-template-columns: repeat(2, 1fr); }
+      .characters { grid-template-columns: repeat(2, 1fr); }
+      .controls { grid-template-columns: repeat(2, 1fr); }
+      .game-wrap { min-height: 360px; }
+    }
+
+    @media (max-width: 480px) {
+      .characters { grid-template-columns: 1fr; }
+      .game-wrap { min-height: 330px; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <section class="title">
+        <h1>فأر بيت خليل</h1>
+        <p>ظهر فأر صغير في بيت خليل… والبيت كله دخل في حالة استنفار!</p>
+      </section>
+
+      <section class="hud">
+        <div class="stat">المتسابق<span id="playerNameHud">---</span></div>
+        <div class="stat">الشخصية<span id="characterHud">---</span></div>
+        <div class="stat">النقاط<span id="scoreHud">0</span></div>
+        <div class="stat">الوقت<span id="timeHud">60</span></div>
+        <div class="stat">الفوضى<span id="messHud">0</span></div>
+      </section>
+    </header>
+
+    <section class="game-wrap" id="gameWrap">
+      <canvas id="gameCanvas" width="1120" height="630"></canvas>
+
+      <div class="overlay" id="startOverlay">
+        <div class="card">
+          <h2>فأر بيت خليل</h2>
+          <p>اكتب اسم المتسابق، ثم اختر من سيقود مهمة صيد الفأر داخل البيت. الهدف أن تمسك الفأر أو تدخله القفص قبل انتهاء الوقت، مع تقليل الفوضى قدر الإمكان.</p>
+          <input id="playerInput" type="text" maxlength="18" placeholder="اسم المتسابق" autocomplete="off" />
+
+          <div class="characters" id="characters">
+            <div class="char-card selected" data-character="grandfather">
+              <div class="char-icon" data-icon="grandfather"></div>
+              <h3>الجد</h3>
+              <small>معه فخ لصيد الفأر<br>ميزة: يضع القفص بسرعة</small>
+            </div>
+            <div class="char-card" data-character="grandmother">
+              <div class="char-icon" data-icon="grandmother"></div>
+              <h3>الجدة</h3>
+              <small>معها فردة حذاء<br>ميزة: تخيف الفأر وتغيّر اتجاهه</small>
+            </div>
+            <div class="char-card" data-character="hussain">
+              <div class="char-icon" data-icon="hussain"></div>
+              <h3>حسين</h3>
+              <small>معه مكنسة طويلة<br>ميزة: يدفع الفأر من بعيد</small>
+            </div>
+            <div class="char-card" data-character="hassan">
+              <div class="char-icon" data-icon="hassan"></div>
+              <h3>حسن</h3>
+              <small>قبضة خضراء خارقة<br>ميزة: يوقف الفأر لثانية</small>
+            </div>
+          </div>
+
+          <button id="startBtn">ابدأ الاستنفار</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="endOverlay">
+        <div class="card">
+          <h2 id="endTitle">انتهت المهمة</h2>
+          <p id="endText"></p>
+          <div class="buttons">
+            <button id="restartBtn">إعادة المحاولة</button>
+            <button id="newPlayerBtn">لاعب جديد</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="control" id="upBtn">↑ أعلى</div>
+      <div class="control" id="downBtn">↓ أسفل</div>
+      <div class="control" id="leftBtn">→ يسار</div>
+      <div class="control" id="rightBtn">← يمين</div>
+      <div class="control" id="actionBtn">استخدام الأداة</div>
+    </section>
+
+    <p class="hint">التحكم: الأسهم أو WASD للحركة، Space لاستخدام الأداة. على الجوال استخدم الأزرار. يمكن أيضًا النقر داخل البيت لتوجيه الشخصية نحو المكان.</p>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const gameWrap = document.getElementById('gameWrap');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+    const playerInput = document.getElementById('playerInput');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const newPlayerBtn = document.getElementById('newPlayerBtn');
+    const endTitle = document.getElementById('endTitle');
+    const endText = document.getElementById('endText');
+
+    const playerNameHud = document.getElementById('playerNameHud');
+    const characterHud = document.getElementById('characterHud');
+    const scoreHud = document.getElementById('scoreHud');
+    const timeHud = document.getElementById('timeHud');
+    const messHud = document.getElementById('messHud');
+
+    const charCards = [...document.querySelectorAll('.char-card')];
+    const iconBoxes = [...document.querySelectorAll('.char-icon')];
+
+    const upBtn = document.getElementById('upBtn');
+    const downBtn = document.getElementById('downBtn');
+    const leftBtn = document.getElementById('leftBtn');
+    const rightBtn = document.getElementById('rightBtn');
+    const actionBtn = document.getElementById('actionBtn');
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    let selectedCharacter = 'grandfather';
+    let playerName = 'متسابق';
+    let running = false;
+    let animationId = null;
+    let lastTime = 0;
+    let timerId = null;
+    let timeLeft = 60;
+    let score = 0;
+    let mess = 0;
+    let message = '';
+    let messageTimer = 0;
+    let targetPoint = null;
+    let actionCooldown = 0;
+    let cage = null;
+    let trapArmed = false;
+    let shoeScare = null;
+    let broomSwipe = null;
+    let greenPulse = null;
+
+    const keys = { up: false, down: false, left: false, right: false, action: false };
+
+    const characterInfo = {
+      grandfather: { name: 'الجد', tool: 'فخ لصيد الفأر', speed: 3.3, color: '#ffffff' },
+      grandmother: { name: 'الجدة', tool: 'فردة حذاء', speed: 3.7, color: '#8b4dd8' },
+      hussain: { name: 'حسين', tool: 'مكنسة طويلة', speed: 4.0, color: '#1e88e5' },
+      hassan: { name: 'حسن', tool: 'قبضة خضراء خارقة', speed: 4.3, color: '#21a85b' }
+    };
+
+    const hero = {
+      x: 180, y: 340, r: 24, vx: 0, vy: 0, face: 1
+    };
+
+    const mouse = {
+      x: 860, y: 210, r: 13, vx: -2.1, vy: 1.5, panic: 0, stunned: 0, hideTimer: 0
+    };
+
+    const cheese = { x: 780, y: 330, r: 13, active: true };
+
+    const rooms = [
+      { name: 'المطبخ', x: 40, y: 40, w: 360, h: 245, color: '#f8d99b' },
+      { name: 'الصالة', x: 430, y: 40, w: 650, h: 245, color: '#f2c6a0' },
+      { name: 'الممر', x: 40, y: 315, w: 1040, h: 105, color: '#f6e3b6' },
+      { name: 'المخزن', x: 40, y: 450, w: 390, h: 140, color: '#d8c0a2' },
+      { name: 'غرفة الجلوس', x: 460, y: 450, w: 620, h: 140, color: '#d8e6a4' }
+    ];
+
+    const furniture = [
+      // Kitchen
+      { name: 'ثلاجة', x: 65, y: 70, w: 70, h: 92, color: '#dff7ff' },
+      { name: 'فرن', x: 150, y: 72, w: 70, h: 78, color: '#6f7c89' },
+      { name: 'طاولة مطبخ', x: 250, y: 140, w: 105, h: 70, color: '#9c6b3e' },
+      { name: 'خزائن', x: 240, y: 60, w: 120, h: 42, color: '#b57a3a' },
+      // Living room
+      { name: 'كنبة', x: 505, y: 75, w: 190, h: 70, color: '#3f7cc9' },
+      { name: 'تلفزيون', x: 920, y: 75, w: 95, h: 55, color: '#222' },
+      { name: 'طاولة', x: 710, y: 170, w: 125, h: 55, color: '#754c2a' },
+      { name: 'سجادة', x: 535, y: 170, w: 150, h: 78, color: '#b83c4b', soft: true },
+      // Store
+      { name: 'كراتين', x: 80, y: 480, w: 110, h: 70, color: '#a66a3a' },
+      { name: 'رف', x: 225, y: 475, w: 150, h: 78, color: '#6f5439' },
+      // Sitting room
+      { name: 'مجلس', x: 500, y: 486, w: 230, h: 50, color: '#7e4fb0' },
+      { name: 'طاولة شاي', x: 785, y: 485, w: 90, h: 58, color: '#7a4c2a' },
+      { name: 'باب الخروج', x: 1000, y: 340, w: 55, h: 70, color: '#5d3f2a', exit: true }
+    ];
+
+    function drawMiniIcon(box, type) {
+      const c = document.createElement('canvas');
+      c.width = 90; c.height = 78;
+      const ic = c.getContext('2d');
+      ic.clearRect(0,0,90,78);
+      drawPersonOnContext(ic, type, 45, 39, 1.05, false);
+      box.appendChild(c);
+    }
+
+    iconBoxes.forEach(box => drawMiniIcon(box, box.dataset.icon));
+
+    function setMessage(text, ms = 1500) {
+      message = text;
+      messageTimer = ms;
+    }
+
+    function resetGame() {
+      hero.x = 180; hero.y = 340; hero.vx = 0; hero.vy = 0; hero.face = 1;
+      mouse.x = 860; mouse.y = 210; mouse.vx = -2.1; mouse.vy = 1.5; mouse.panic = 0; mouse.stunned = 0; mouse.hideTimer = 0;
+      cheese.x = 780; cheese.y = 330; cheese.active = true;
+      cage = selectedCharacter === 'grandfather' ? { x: 250, y: 335, w: 58, h: 42 } : null;
+      trapArmed = selectedCharacter === 'grandfather';
+      shoeScare = null; broomSwipe = null; greenPulse = null;
+      timeLeft = 60; score = 0; mess = 0; actionCooldown = 0; targetPoint = null;
+      setMessage('بدأ الاستنفار في بيت خليل!', 1600);
+      updateHud();
+      draw();
+    }
+
+    function startGame() {
+      playerName = playerInput.value.trim() || 'متسابق';
+      playerNameHud.textContent = playerName;
+      characterHud.textContent = characterInfo[selectedCharacter].name;
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+      resetGame();
+      running = true;
+      lastTime = performance.now();
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (!running) return;
+        timeLeft--;
+        if (timeLeft <= 0) endGame(false, 'انتهى الوقت… الفأر اختبأ تحت الكنبة والاستنفار مستمر!');
+        updateHud();
+      }, 1000);
+      cancelAnimationFrame(animationId);
+      animationId = requestAnimationFrame(loop);
+    }
+
+    function restartGame() {
+      endOverlay.classList.add('hidden');
+      resetGame();
+      running = true;
+      lastTime = performance.now();
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (!running) return;
+        timeLeft--;
+        if (timeLeft <= 0) endGame(false, 'انتهى الوقت… الفأر اختبأ تحت الكنبة والاستنفار مستمر!');
+        updateHud();
+      }, 1000);
+      cancelAnimationFrame(animationId);
+      animationId = requestAnimationFrame(loop);
+    }
+
+    function newPlayer() {
+      running = false;
+      clearInterval(timerId);
+      cancelAnimationFrame(animationId);
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+      playerInput.focus();
+      resetGame();
+    }
+
+    function updateHud() {
+      scoreHud.textContent = score;
+      timeHud.textContent = Math.max(0, timeLeft);
+      messHud.textContent = mess;
+    }
+
+    function endGame(win, text) {
+      if (!running && endOverlay.classList.contains('hidden') === false) return;
+      running = false;
+      clearInterval(timerId);
+      cancelAnimationFrame(animationId);
+      endTitle.textContent = win ? 'تمت السيطرة على الوضع!' : 'هرب الفأر!';
+      endText.textContent = `${text}
+المتسابق: ${playerName} | الشخصية: ${characterInfo[selectedCharacter].name} | النقاط: ${score} | الفوضى: ${mess}`;
+      endOverlay.classList.remove('hidden');
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const delta = Math.min(40, now - lastTime);
+      lastTime = now;
+      update(delta);
+      draw();
+      animationId = requestAnimationFrame(loop);
+    }
+
+    function update(delta) {
+      const dt = delta / 16.67;
+      if (messageTimer > 0) messageTimer -= delta;
+      if (actionCooldown > 0) actionCooldown -= delta;
+      if (shoeScare) { shoeScare.life -= delta; if (shoeScare.life <= 0) shoeScare = null; }
+      if (broomSwipe) { broomSwipe.life -= delta; if (broomSwipe.life <= 0) broomSwipe = null; }
+      if (greenPulse) { greenPulse.life -= delta; if (greenPulse.life <= 0) greenPulse = null; }
+
+      updateHero(dt);
+      updateMouse(dt);
+      checkWinLose();
+    }
+
+    function updateHero(dt) {
+      const speed = characterInfo[selectedCharacter].speed;
+      let dx = 0, dy = 0;
+      if (keys.left) dx -= 1;
+      if (keys.right) dx += 1;
+      if (keys.up) dy -= 1;
+      if (keys.down) dy += 1;
+
+      if (targetPoint && dx === 0 && dy === 0) {
+        const tx = targetPoint.x - hero.x;
+        const ty = targetPoint.y - hero.y;
+        const d = Math.hypot(tx, ty);
+        if (d > 5) { dx = tx / d; dy = ty / d; }
+        else targetPoint = null;
+      }
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy) || 1;
+        dx /= len; dy /= len;
+        hero.face = dx < 0 ? -1 : dx > 0 ? 1 : hero.face;
+      }
+
+      moveCircle(hero, dx * speed * dt, dy * speed * dt);
+
+      if (keys.action) {
+        useAction();
+        keys.action = false;
+      }
+    }
+
+    function updateMouse(dt) {
+      if (mouse.stunned > 0) {
+        mouse.stunned -= 16.67 * dt;
+        return;
+      }
+
+      const toHeroX = mouse.x - hero.x;
+      const toHeroY = mouse.y - hero.y;
+      const distHero = Math.hypot(toHeroX, toHeroY) || 1;
+
+      let ax = 0, ay = 0;
+
+      // الفأر يهرب من الشخصية
+      if (distHero < 210) {
+        ax += (toHeroX / distHero) * 0.18;
+        ay += (toHeroY / distHero) * 0.18;
+        mouse.panic = Math.min(120, mouse.panic + 1.5 * dt);
+      } else {
+        mouse.panic = Math.max(0, mouse.panic - 0.4 * dt);
+      }
+
+      // ينجذب للجبن قليلًا
+      if (cheese.active) {
+        const cx = cheese.x - mouse.x;
+        const cy = cheese.y - mouse.y;
+        const cd = Math.hypot(cx, cy) || 1;
+        if (cd < 250) {
+          ax += (cx / cd) * 0.075;
+          ay += (cy / cd) * 0.075;
+        }
+      }
+
+      // ينجذب للقفص إذا فيه جبن/فخ
+      if (cage && trapArmed) {
+        const gx = cage.x + cage.w/2 - mouse.x;
+        const gy = cage.y + cage.h/2 - mouse.y;
+        const gd = Math.hypot(gx, gy) || 1;
+        if (gd < 190) {
+          ax += (gx / gd) * 0.09;
+          ay += (gy / gd) * 0.09;
+        }
+      }
+
+      // تأثير الحذاء يخيف الفأر
+      if (shoeScare) {
+        const sx = mouse.x - shoeScare.x;
+        const sy = mouse.y - shoeScare.y;
+        const sd = Math.hypot(sx, sy) || 1;
+        if (sd < shoeScare.r) {
+          ax += (sx / sd) * 0.55;
+          ay += (sy / sd) * 0.55;
+        }
+      }
+
+      // تأثير المكنسة يدفع الفأر
+      if (broomSwipe) {
+        const bx = mouse.x - broomSwipe.x;
+        const by = mouse.y - broomSwipe.y;
+        const bd = Math.hypot(bx, by) || 1;
+        if (bd < broomSwipe.r) {
+          ax += broomSwipe.dirX * 0.5;
+          ay += broomSwipe.dirY * 0.5;
+        }
+      }
+
+      mouse.vx += ax * dt;
+      mouse.vy += ay * dt;
+
+      if (Math.random() < 0.018 * dt) {
+        mouse.vx += (Math.random() - 0.5) * 1.5;
+        mouse.vy += (Math.random() - 0.5) * 1.5;
+      }
+
+      const maxSpeed = 3.6 + mouse.panic / 65;
+      const s = Math.hypot(mouse.vx, mouse.vy) || 1;
+      if (s > maxSpeed) { mouse.vx = mouse.vx / s * maxSpeed; mouse.vy = mouse.vy / s * maxSpeed; }
+
+      moveCircle(mouse, mouse.vx * dt, mouse.vy * dt, true);
+    }
+
+    function moveCircle(obj, dx, dy, isMouse = false) {
+      obj.x += dx;
+      if (collidesFurniture(obj)) {
+        obj.x -= dx;
+        if (isMouse) obj.vx *= -0.85;
+      }
+      obj.y += dy;
+      if (collidesFurniture(obj)) {
+        obj.y -= dy;
+        if (isMouse) obj.vy *= -0.85;
+      }
+
+      const margin = obj.r + 8;
+      if (obj.x < margin) { obj.x = margin; if (isMouse) obj.vx *= -1; }
+      if (obj.x > W - margin) { obj.x = W - margin; if (isMouse) obj.vx *= -1; }
+      if (obj.y < margin) { obj.y = margin; if (isMouse) obj.vy *= -1; }
+      if (obj.y > H - margin) { obj.y = H - margin; if (isMouse) obj.vy *= -1; }
+    }
+
+    function collidesFurniture(obj) {
+      for (const f of furniture) {
+        if (f.soft || f.exit) continue;
+        if (circleRect(obj.x, obj.y, obj.r, f.x, f.y, f.w, f.h)) return true;
+      }
+      return false;
+    }
+
+    function circleRect(cx, cy, cr, rx, ry, rw, rh) {
+      const closestX = Math.max(rx, Math.min(cx, rx + rw));
+      const closestY = Math.max(ry, Math.min(cy, ry + rh));
+      return Math.hypot(cx - closestX, cy - closestY) < cr;
+    }
+
+    function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+    function checkWinLose() {
+      // دخول القفص
+      if (cage && trapArmed && mouse.x > cage.x && mouse.x < cage.x + cage.w && mouse.y > cage.y && mouse.y < cage.y + cage.h) {
+        score += 350 + timeLeft * 10 - mess * 4;
+        endGame(true, 'تم إدخال الفأر في القفص بأمان… وعاد الهدوء إلى بيت خليل!');
+        return;
+      }
+
+      // الإمساك المباشر إذا قريب جدًا
+      if (dist(hero, mouse) < hero.r + mouse.r + 4) {
+        if (selectedCharacter === 'grandfather') {
+          score += 220 + timeLeft * 8 - mess * 3;
+          endGame(true, 'الجد أمسك الفأر بهدوء ووضعه في الفخ!');
+        } else if (selectedCharacter === 'hassan' && greenPulse) {
+          score += 260 + timeLeft * 8 - mess * 3;
+          endGame(true, 'حسن استخدم القبضة الخضراء وسيطر على الموقف!');
+        } else {
+          mouse.panic += 20;
+          mess += 1;
+          mouse.vx *= -1.5;
+          mouse.vy *= -1.5;
+          setMessage('الفأر أفلت! حاول توجيهه بدل مطاردته بعشوائية.', 1300);
+        }
+      }
+
+      // هروب من الباب
+      const exit = furniture.find(f => f.exit);
+      if (mouse.x > exit.x && mouse.x < exit.x + exit.w && mouse.y > exit.y && mouse.y < exit.y + exit.h) {
+        endGame(false, 'الفأر وصل إلى باب الخروج… والاستنفار انتقل إلى الحوش!');
+      }
+    }
+
+    function useAction() {
+      if (!running || actionCooldown > 0) return;
+      actionCooldown = 850;
+
+      if (selectedCharacter === 'grandfather') {
+        cage = { x: hero.x + hero.face * 36 - 28, y: hero.y - 18, w: 58, h: 42 };
+        cage.x = Math.max(20, Math.min(W - 80, cage.x));
+        cage.y = Math.max(20, Math.min(H - 60, cage.y));
+        trapArmed = true;
+        score += 5;
+        setMessage('الجد وضع الفخ… حاول توجيه الفأر نحوه.', 1400);
+      }
+
+      if (selectedCharacter === 'grandmother') {
+        shoeScare = { x: hero.x + hero.face * 48, y: hero.y, r: 125, life: 420 };
+        mess += 2;
+        score += 10;
+        setMessage('الجدة لوّحت بفردة الحذاء! الفأر ارتبك.', 1200);
+      }
+
+      if (selectedCharacter === 'hussain') {
+        const len = 155;
+        broomSwipe = { x: hero.x + hero.face * 70, y: hero.y, r: len, dirX: hero.face, dirY: 0, life: 500 };
+        score += 15;
+        setMessage('حسين استخدم المكنسة الطويلة لتوجيه الفأر.', 1200);
+      }
+
+      if (selectedCharacter === 'hassan') {
+        greenPulse = { x: hero.x, y: hero.y, r: 145, life: 650 };
+        const d = dist(hero, mouse);
+        if (d < 145) {
+          mouse.stunned = 900;
+          score += 30;
+          setMessage('قبضة حسن الخضراء أوقفت الفأر لثانية!', 1300);
+        } else {
+          mess += 3;
+          setMessage('حسن ضرب الأرض بعيدًا… زادت الفوضى قليلًا.', 1200);
+        }
+      }
+    }
+
+    function draw() {
+      drawHouse();
+      drawCheese();
+      drawCage();
+      drawEffects();
+      drawMouse();
+      drawPersonOnContext(ctx, selectedCharacter, hero.x, hero.y, 1, true);
+      drawMessage();
+    }
+
+    function drawHouse() {
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = '#f1d4a0';
+      ctx.fillRect(0,0,W,H);
+
+      // Rooms
+      rooms.forEach(r => {
+        ctx.fillStyle = r.color;
+        roundRect(r.x, r.y, r.w, r.h, 18, true, false);
+        ctx.strokeStyle = '#7b5437';
+        ctx.lineWidth = 6;
+        roundRect(r.x, r.y, r.w, r.h, 18, false, true);
+        ctx.fillStyle = 'rgba(60,35,20,.62)';
+        ctx.font = '900 22px Tahoma';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText(r.name, r.x + r.w - 16, r.y + 12);
+      });
+
+      // Tile pattern
+      ctx.strokeStyle = 'rgba(120,80,40,.12)';
+      ctx.lineWidth = 1;
+      for (let x=0; x<W; x+=40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+      for (let y=0; y<H; y+=40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+      // Door openings hints
+      drawDoorway(395, 160, 45, 70, 'v');
+      drawDoorway(210, 285, 78, 34, 'h');
+      drawDoorway(730, 285, 78, 34, 'h');
+      drawDoorway(210, 420, 78, 34, 'h');
+      drawDoorway(710, 420, 78, 34, 'h');
+
+      drawFurniture();
+    }
+
+    function drawDoorway(x,y,w,h,type) {
+      ctx.fillStyle = '#f6e3b6';
+      ctx.fillRect(x,y,w,h);
+      ctx.strokeStyle = 'rgba(90,55,30,.5)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x,y,w,h);
+    }
+
+    function drawFurniture() {
+      furniture.forEach(f => {
+        ctx.save();
+        if (f.soft) {
+          ctx.fillStyle = f.color;
+          roundRect(f.x, f.y, f.w, f.h, 18, true, false);
+          ctx.strokeStyle = '#7b1f2a';
+          ctx.lineWidth = 3;
+          roundRect(f.x, f.y, f.w, f.h, 18, false, true);
+          ctx.strokeStyle = 'rgba(255,255,255,.45)';
+          for (let i=0;i<5;i++) { ctx.beginPath(); ctx.moveTo(f.x+12, f.y+12+i*13); ctx.lineTo(f.x+f.w-12, f.y+12+i*13); ctx.stroke(); }
+        } else if (f.exit) {
+          ctx.fillStyle = '#6a4328';
+          roundRect(f.x, f.y, f.w, f.h, 8, true, false);
+          ctx.fillStyle = '#f4c45b';
+          ctx.beginPath(); ctx.arc(f.x+12, f.y+35, 4, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#fff8e8';
+          ctx.font = '900 13px Tahoma';
+          ctx.textAlign = 'center';
+          ctx.fillText('خروج', f.x+f.w/2, f.y+f.h+16);
+        } else {
+          ctx.fillStyle = f.color;
+          roundRect(f.x, f.y, f.w, f.h, 10, true, false);
+          ctx.strokeStyle = 'rgba(70,45,25,.55)';
+          ctx.lineWidth = 3;
+          roundRect(f.x, f.y, f.w, f.h, 10, false, true);
+          ctx.fillStyle = 'rgba(255,255,255,.75)';
+          ctx.font = 'bold 13px Tahoma';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(f.name, f.x+f.w/2, f.y+f.h/2);
+        }
+        ctx.restore();
+      });
+
+      // Decorative crumbs in kitchen
+      ctx.fillStyle = '#7b4a20';
+      [[320,230],[340,235],[300,245],[275,225],[365,220]].forEach(([x,y]) => {
+        ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
+      });
+    }
+
+    function drawCheese() {
+      if (!cheese.active) return;
+      ctx.fillStyle = '#ffd84a';
+      ctx.beginPath();
+      ctx.moveTo(cheese.x - 18, cheese.y + 12);
+      ctx.lineTo(cheese.x + 18, cheese.y);
+      ctx.lineTo(cheese.x - 18, cheese.y - 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#9b6d00'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#c89400';
+      [[cheese.x-7,cheese.y-3,3],[cheese.x-12,cheese.y+7,2],[cheese.x+5,cheese.y,2]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();});
+    }
+
+    function drawCage() {
+      if (!cage) return;
+      ctx.save();
+      ctx.strokeStyle = '#2f3a45';
+      ctx.lineWidth = 4;
+      ctx.fillStyle = 'rgba(180, 200, 210, .25)';
+      roundRect(cage.x, cage.y, cage.w, cage.h, 8, true, true);
+      for (let x = cage.x + 10; x < cage.x + cage.w; x += 12) {
+        ctx.beginPath(); ctx.moveTo(x, cage.y+3); ctx.lineTo(x, cage.y+cage.h-3); ctx.stroke();
+      }
+      ctx.fillStyle = '#ffd84a';
+      ctx.beginPath(); ctx.arc(cage.x+cage.w/2, cage.y+cage.h/2, 5, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      if (shoeScare) {
+        ctx.strokeStyle = 'rgba(185,52,40,.65)'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(shoeScare.x, shoeScare.y, shoeScare.r * (1 - shoeScare.life/420*.35), 0, Math.PI*2); ctx.stroke();
+        drawShoe(shoeScare.x, shoeScare.y, hero.face);
+      }
+      if (broomSwipe) {
+        ctx.strokeStyle = 'rgba(126,79,33,.8)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(hero.x, hero.y); ctx.lineTo(hero.x + hero.face*155, hero.y); ctx.stroke();
+        ctx.fillStyle = '#d9b16c';
+        ctx.fillRect(hero.x + hero.face*145 - 8, hero.y - 20, 16, 40);
+      }
+      if (greenPulse) {
+        const p = 1 - greenPulse.life / 650;
+        ctx.strokeStyle = `rgba(34,197,94,${0.75 - p*.4})`;
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(greenPulse.x, greenPulse.y, greenPulse.r * p, 0, Math.PI*2); ctx.stroke();
+      }
+    }
+
+    function drawMouse() {
+      ctx.save();
+      const angle = Math.atan2(mouse.vy, mouse.vx);
+      ctx.translate(mouse.x, mouse.y);
+      ctx.rotate(angle);
+      if (mouse.stunned > 0) {
+        ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -24, 12 + Math.sin(Date.now()/80)*4, 0, Math.PI*2); ctx.stroke();
+      }
+      ctx.fillStyle = '#777';
+      ctx.beginPath(); ctx.ellipse(0, 0, 18, 11, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#8b8b8b';
+      ctx.beginPath(); ctx.arc(13, -6, 6, 0, Math.PI*2); ctx.arc(13, 6, 6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#555';
+      ctx.beginPath(); ctx.ellipse(15, 0, 9, 7, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.arc(19, -3, 2, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#777'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-16, 1); ctx.quadraticCurveTo(-32, 6, -42, -6); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPersonOnContext(c, type, x, y, scale = 1, withTool = true) {
+      c.save();
+      c.translate(x, y);
+      c.scale(scale, scale);
+
+      const info = characterInfo[type] || characterInfo.grandfather;
+
+      // shadow
+      c.fillStyle = 'rgba(0,0,0,.18)';
+      c.beginPath(); c.ellipse(0, 30, 25, 10, 0, 0, Math.PI*2); c.fill();
+
+      // head
+      c.fillStyle = '#d7a06d';
+      c.beginPath(); c.arc(0, -24, 14, 0, Math.PI*2); c.fill();
+      c.fillStyle = '#2a2017';
+      c.beginPath(); c.arc(-5, -26, 2, 0, Math.PI*2); c.arc(5, -26, 2, 0, Math.PI*2); c.fill();
+
+      if (type === 'grandfather') {
+        // ghutra + white thobe
+        c.fillStyle = '#fff';
+        c.beginPath(); c.ellipse(0, -37, 18, 8, 0, 0, Math.PI*2); c.fill();
+        c.fillStyle = '#111'; c.fillRect(-17, -39, 34, 4);
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.moveTo(-18, -10); c.lineTo(18, -10); c.lineTo(23, 28); c.lineTo(-23, 28); c.closePath(); c.fill();
+        c.strokeStyle = '#d6d6d6'; c.lineWidth = 2; c.stroke();
+        c.fillStyle = '#eee'; c.fillRect(-4, -8, 8, 35);
+        if (withTool) drawTrapTool(c, 30, 4);
+      }
+
+      if (type === 'grandmother') {
+        // Gulf dress
+        c.fillStyle = '#3b1b59';
+        c.beginPath(); c.arc(0, -26, 18, Math.PI, 0); c.lineTo(14, -9); c.lineTo(-14, -9); c.closePath(); c.fill();
+        c.fillStyle = '#8b4dd8';
+        c.beginPath(); c.moveTo(-18, -10); c.lineTo(18, -10); c.lineTo(25, 29); c.lineTo(-25, 29); c.closePath(); c.fill();
+        c.strokeStyle = '#ffd26a'; c.lineWidth = 3; c.beginPath(); c.moveTo(0,-8); c.lineTo(0,25); c.stroke();
+        c.fillStyle = '#ffd26a'; c.beginPath(); c.arc(0, 2, 4, 0, Math.PI*2); c.fill();
+        if (withTool) drawShoeOnContext(c, 31, 5);
+      }
+
+      if (type === 'hussain') {
+        // pants + t-shirt
+        c.fillStyle = '#1e88e5';
+        c.fillRect(-17, -10, 34, 28);
+        c.fillStyle = '#263238';
+        c.fillRect(-15, 17, 12, 24);
+        c.fillRect(3, 17, 12, 24);
+        c.fillStyle = '#fff'; c.fillRect(-11, -6, 22, 6);
+        if (withTool) {
+          c.strokeStyle = '#8b5a2b'; c.lineWidth = 5; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(22, -5); c.lineTo(52, 25); c.stroke();
+          c.fillStyle = '#d9b16c'; c.fillRect(46, 20, 18, 10);
+        }
+      }
+
+      if (type === 'hassan') {
+        // sports shorts + t-shirt + green fist
+        c.fillStyle = '#e85d36';
+        c.fillRect(-17, -10, 34, 26);
+        c.fillStyle = '#263238';
+        c.fillRect(-15, 15, 13, 18);
+        c.fillRect(2, 15, 13, 18);
+        c.fillStyle = '#fff'; c.fillRect(-9, -5, 18, 5);
+        if (withTool) {
+          c.fillStyle = '#22c55e';
+          c.beginPath(); c.arc(32, -4, 13, 0, Math.PI*2); c.fill();
+          c.fillRect(22, 7, 20, 12);
+          c.strokeStyle = '#167a3b'; c.lineWidth = 2; c.strokeRect(22,7,20,12);
+        }
+      }
+
+      // feet
+      c.fillStyle = '#2a2017';
+      c.fillRect(-19, 31, 16, 6);
+      c.fillRect(3, 31, 16, 6);
+      c.restore();
+    }
+
+    function drawTrapTool(c, x, y) {
+      c.strokeStyle = '#2f3a45'; c.lineWidth = 3;
+      c.strokeRect(x-12, y-12, 24, 22);
+      for (let i=-8;i<=8;i+=8) { c.beginPath(); c.moveTo(x+i,y-12); c.lineTo(x+i,y+10); c.stroke(); }
+      c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(x,y,4,0,Math.PI*2); c.fill();
+    }
+
+    function drawShoeOnContext(c, x, y) {
+      c.fillStyle = '#4b2f1d';
+      c.beginPath(); c.ellipse(x, y+9, 17, 8, -0.2, 0, Math.PI*2); c.fill();
+      c.fillRect(x-10, y-7, 18, 14);
+    }
+
+    function drawShoe(x, y, face) {
+      ctx.save(); ctx.translate(x,y); ctx.scale(face,1); drawShoeOnContext(ctx,0,0); ctx.restore();
+    }
+
+    function drawMessage() {
+      if (messageTimer <= 0 || !message) return;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, messageTimer / 300);
+      ctx.fillStyle = 'rgba(42,32,23,.82)';
+      roundRect(250, 14, 620, 46, 18, true, false);
+      ctx.fillStyle = '#fff3d8';
+      ctx.font = '900 21px Tahoma';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(message, 560, 38);
+      ctx.restore();
+    }
+
+    function roundRect(x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.lineTo(x+w-r, y);
+      ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+      ctx.lineTo(x+w, y+h-r);
+      ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+      ctx.lineTo(x+r, y+h);
+      ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+      ctx.lineTo(x, y+r);
+      ctx.quadraticCurveTo(x, y, x+r, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    charCards.forEach(card => {
+      card.addEventListener('click', () => {
+        selectedCharacter = card.dataset.character;
+        charCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+      });
+    });
+
+    function setKey(k, v) { keys[k] = v; }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') setKey('up', true);
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setKey('down', true);
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') setKey('left', true);
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setKey('right', true);
+      if (e.code === 'Space') { e.preventDefault(); keys.action = true; }
+      if (e.key === 'Enter' && !startOverlay.classList.contains('hidden')) startGame();
+    });
+
+    document.addEventListener('keyup', e => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') setKey('up', false);
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setKey('down', false);
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') setKey('left', false);
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setKey('right', false);
+    });
+
+    function bindBtn(btn, key) {
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); setKey(key, true); });
+      btn.addEventListener('pointerup', e => { e.preventDefault(); setKey(key, false); });
+      btn.addEventListener('pointerleave', e => { e.preventDefault(); setKey(key, false); });
+      btn.addEventListener('pointercancel', e => { e.preventDefault(); setKey(key, false); });
+    }
+
+    bindBtn(upBtn, 'up');
+    bindBtn(downBtn, 'down');
+    bindBtn(leftBtn, 'left');
+    bindBtn(rightBtn, 'right');
+    actionBtn.addEventListener('pointerdown', e => { e.preventDefault(); keys.action = true; });
+
+    canvas.addEventListener('pointerdown', e => {
+      if (!running) return;
+      const rect = canvas.getBoundingClientRect();
+      targetPoint = {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    });
+
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', restartGame);
+    newPlayerBtn.addEventListener('click', newPlayer);
+    playerInput.addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
+
+    resetGame();
+  </script>
+</body>
+</html>
